@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seguridad Campo">
+<title>Seguridad Campo · Técnico en seguridad integral</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--line:#334155;--tx:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--r:14px;
+ --bajo:#2E7D32;--medio:#F9A825;--alto:#EF6C00;--critico:#C62828}
+body.claro{--bg:#f8fafc;--card:#fff;--card2:#f1f5f9;--line:#cbd5e1;--tx:#0f172a;--mut:#475569;--acc:#0369a1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{display:block;color:var(--mut);font-weight:400;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+main{padding:12px 12px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:57px;z-index:4;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:99px;padding:7px 12px;font-size:14px}
+.tabs button.on{background:var(--acc);color:#04111d;border-color:var(--acc);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 8px}.card h3{font-size:14px;margin:12px 0 6px;color:var(--acc)}
+.mut{color:var(--mut);font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;font-family:inherit}
+textarea{min-height:64px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;background:var(--acc);color:#04111d;margin:6px 6px 0 0;cursor:pointer}
+.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.del{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.full{width:100%;margin:10px 0 0}
+.icobtn{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:7px 10px;font-size:16px}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card2)}
+.item .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.est{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.est button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:8px;padding:6px 9px;font-size:13px}
+.est button.on[data-v="Cumple"]{background:var(--bajo);color:#fff;border-color:var(--bajo)}
+.est button.on[data-v="Parcial"]{background:var(--medio);color:#1c1300;border-color:var(--medio)}
+.est button.on[data-v="No cumple"]{background:var(--critico);color:#fff;border-color:var(--critico)}
+.est button.on[data-v="Sin verificar"]{background:#9CA3AF;color:#111;border-color:#9CA3AF}
+.est button.on[data-v="No aplica"]{background:#D1D5DB;color:#111;border-color:#D1D5DB}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;vertical-align:middle}
+.c-Bajo{background:var(--bajo)}.c-Medio{background:var(--medio);color:#1c1300}.c-Alto{background:var(--alto)}.c-Crítico{background:var(--critico)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.thumbs .th{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#000}
+.thumbs .th img{width:100%;height:100%;object-fit:cover}
+.thumbs .th span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:10px;padding:1px 3px;white-space:nowrap;overflow:hidden}
+.thumbs .add{width:72px;height:72px;border-radius:8px;border:1px dashed var(--mut);background:none;color:var(--mut);font-size:24px}
+.grid-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid-fotos .th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:2px solid transparent;background:#000}
+.grid-fotos .th.sel{border-color:var(--acc)}
+.grid-fotos .th img{width:100%;height:100%;object-fit:cover}
+.grid-fotos .th span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 4px}
+.num15{display:flex;gap:4px}.num15 button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 0;font-weight:700}
+.num15 button.on{background:var(--acc);color:#04111d;border-color:var(--acc)}
+.chk{display:inline-flex;align-items:center;gap:5px;margin:4px 10px 0 0;font-size:14px;color:var(--tx)}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.heat{display:grid;grid-template-columns:28px repeat(5,1fr);gap:3px;font-size:12px;margin-top:8px}
+.heat div{aspect-ratio:1.4;display:flex;align-items:center;justify-content:center;border-radius:5px;font-weight:700;text-align:center;line-height:1.1}
+.heat .ax{background:none;color:var(--mut);font-weight:400}
+.list .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list .row:last-child{border-bottom:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.modal .box{background:var(--card);width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;max-width:90%}
+.toast.on{opacity:1}
+.hint{font-size:12px;color:var(--mut);margin-top:2px}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mods a,.mods button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;color:var(--tx);text-decoration:none;font-size:15px;font-weight:700;font-family:inherit}
+.mods span.ic{font-size:28px}.mods small{color:var(--mut);font-weight:400;font-size:12px}
+.mods .em{background:#7f1d1d;border-color:#b91c1c;color:#fff}.mods .em small{color:#fecaca}
+.tel{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.tel a{background:var(--bad);color:#fff;text-decoration:none;font-weight:700;border-radius:8px;padding:6px 12px}
+.gd p,.gd li{font-size:14px}.gd table{width:100%;border-collapse:collapse;font-size:13px}.gd td,.gd th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+details.gd{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 0 10px}details.gd summary{padding:14px;font-weight:700;cursor:pointer}details.gd .in{padding:0 14px 14px}
+.fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:58px;height:58px;border-radius:50%;border:0;background:var(--acc);color:#04111d;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+/* ===== Informe (vista e impresión) ===== */
+#informe{display:none;background:#fff;color:#111;font:13px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+#informe h1{color:#1F3A5F;font-size:24px;margin:0 0 6px}#informe h2{color:#1F3A5F;font-size:17px;border-bottom:2px solid #1F3A5F;padding-bottom:3px;margin:22px 0 8px}
+#informe table{width:100%;border-collapse:collapse;margin:6px 0;font-size:12px}
+#informe th{background:#1F3A5F;color:#fff;text-align:left;padding:5px}
+#informe td{border:1px solid #D1D5DB;padding:5px;vertical-align:top}
+#informe .tag{display:inline-block;color:#fff;font-weight:700;padding:2px 8px;border-radius:4px;font-size:11px}
+#informe .ver{color:#B45309;font-weight:700}
+#informe .sd{color:#6B7280;font-style:italic}
+#informe .fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#informe .fotos figure{margin:0;break-inside:avoid}#informe .fotos img{width:100%;max-height:300px;object-fit:contain;background:#f3f4f6;border:1px solid #ddd}
+#informe figcaption{font-size:11px;color:#444}
+#informe .portada{min-height:60vh;display:flex;flex-direction:column;justify-content:center;border-left:8px solid #1F3A5F;padding-left:18px}
+#informe .pb{break-before:page}
+#informe .heatp{display:grid;grid-template-columns:30px repeat(5,60px);gap:3px;font-size:11px}
+#informe .heatp div{height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;text-align:center}
+#informe .barra{position:sticky;top:0;background:#1F3A5F;padding:8px;display:flex;gap:6px;z-index:3}
+#informe .wrap{padding:16px;max-width:820px;margin:0 auto}
+body.modo-informe header,body.modo-informe .tabs,body.modo-informe main,body.modo-informe .fab{display:none!important}
+body.modo-informe #informe{display:block}
+@media print{#informe .barra,.toast,.modal{display:none!important}#informe *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}#informe .wrap{padding:0}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<header>
+  <button class="icobtn" id="btnAtras" style="display:none" onclick="volver()">←</button>
+  <h1 id="hTit">Seguridad Campo<small id="hSub">Técnico en seguridad integral · sin internet</small></h1>
+  <button class="icobtn" id="btnTema" title="Tema">☀︎</button>
+</header>
+<div class="tabs" id="tabs" style="display:none"></div>
+<main id="main"></main>
+<button class="fab" id="fab" style="display:none" title="Tomar foto">📷</button>
+<div id="informe"></div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)cerrarModal()"><div class="box" id="modalBox"></div></div>
+<input type="file" id="inCam" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="inGal" accept="image/*" multiple style="display:none">
+<input type="file" id="inZip" accept=".zip,application/zip" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+/* =================== Utilidades =================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+const hoy=()=>{const d=new Date(Date.now()-5*3600e3);return d.toISOString().slice(0,10)};
+const fmtFecha=iso=>iso?iso.split('-').reverse().join('/'):'';
+const slug=s=>String(s||'CLIENTE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'CLIENTE';
+function clasificar(n){if(!n)return null;if(n<=4)return 'Bajo';if(n<=9)return 'Medio';if(n<=16)return 'Alto';return 'Crítico'}
+const ORDEN=['Bajo','Medio','Alto','Crítico'];
+const COLOR={Bajo:'#2E7D32',Medio:'#F9A825',Alto:'#EF6C00','Crítico':'#C62828'};
+const ESTADOS=['Cumple','Parcial','No cumple','Sin verificar','No aplica'];
+const ECOLOR={Cumple:'#2E7D32',Parcial:'#F9A825','No cumple':'#C62828','Sin verificar':'#9CA3AF','No aplica':'#D1D5DB'};
+const CODIGOS=[['G','Vista general'],['P','Perímetro'],['A','Accesos'],['T','Techos / cubiertas'],['E','Equipos (cámaras, luminarias)'],['N','Nocturna'],['S','SST'],['F','Entorno']];
+
+/* =================== Base de datos local (IndexedDB) =================== */
+let idb;
+let MEM=null;
+function abrirDB(){return new Promise(ok=>{let hecho=false;const memoria=()=>{if(hecho)return;hecho=true;MEM={estudios:new Map(),fotos:new Map()};ok()};
+  try{if(!window.indexedDB)return memoria();const r=indexedDB.open('inspeccionSI',1);
+    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('estudios',{keyPath:'id'});const f=d.createObjectStore('fotos',{keyPath:'id'});f.createIndex('est','est')};
+    r.onsuccess=()=>{if(hecho)return;hecho=true;idb=r.result;ok()};r.onerror=memoria;r.onblocked=memoria;setTimeout(memoria,4000)}catch(e){memoria()}})}
+function tx(st,mode,fn){return new Promise((ok,ko)=>{const t=idb.transaction(st,mode),s=t.objectStore(st);const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})}
+const dbAll=st=>MEM?Promise.resolve([...MEM[st].values()]):tx(st,'readonly',s=>s.getAll());
+const dbPut=(st,v)=>MEM?(MEM[st].set(v.id,v),Promise.resolve()):tx(st,'readwrite',s=>s.put(v));
+const dbDel=(st,k)=>MEM?(MEM[st].delete(k),Promise.resolve()):tx(st,'readwrite',s=>s.delete(k));
+const fotosDe=est=>MEM?Promise.resolve([...MEM.fotos.values()].filter(f=>f.est===est).sort((a,b)=>a.nombre.localeCompare(b.nombre))):new Promise((ok,ko)=>{const r=idb.transaction('fotos').objectStore('fotos').index('est').getAll(est);r.onsuccess=()=>ok(r.result.sort((a,b)=>a.nombre.localeCompare(b.nombre)));r.onerror=()=>ko(r.error)});
+addEventListener('beforeunload',e=>{if(MEM&&MEM.estudios.size){e.preventDefault();e.returnValue=''}});
+
+/* =================== Ajustes (técnico) =================== */
+let AJ={};try{AJ=JSON.parse(localStorage.getItem('inspSI.aj')||'{}')}catch(e){}
+function guardarAj(){try{localStorage.setItem('inspSI.aj',JSON.stringify(AJ))}catch(e){}}
+function aplicarTema(){document.body.classList.toggle('claro',AJ.tema==='claro');$('btnTema').textContent=AJ.tema==='claro'?'☾':'☀︎'}
+$('btnTema').onclick=()=>{AJ.tema=AJ.tema==='claro'?'oscuro':'claro';guardarAj();aplicarTema()};aplicarTema();
+
+/* =================== Plantillas del estudio =================== */
+const ASPECTOS=[
+ ['Barreras perimetrales','Tipo, altura, continuidad, estado, vegetación adosada, puntos de escalada'],
+ ['Accesos peatonales, vehiculares y de carga','Torniquetes, talanqueras, portones; control de visitantes y contratistas'],
+ ['CCTV','Cobertura, puntos ciegos, grabación (días), monitoreo'],
+ ['Alarmas, sensores y control de acceso','Zonas, pruebas, a quién reportan'],
+ ['Iluminación','Perímetro, accesos, parqueaderos, zonas críticas; iluminación de emergencia'],
+ ['Sistemas contra incendios','Extintores (ubicación, altura, señal, vigencia), detección, red'],
+ ['Señalización','Rutas de evacuación, áreas restringidas, avisos de vigilancia'],
+ ['Seguridad humana','Puestos, turnos, formación, consignas, rondas, revisión de vehículos y personas'],
+ ['Comunicaciones y medios de apoyo','Radios, telefonía, medios de apoyo, custodia'],
+ ['Procedimientos de seguridad','Escritos, conocidos por el personal'],
+ ['Teléfonos de emergencia','Publicados y actualizados'],
+ ['Control de llaves','Registro, custodia, copias'],
+ ['Planes de contingencia','Emergencias, evacuación, simulacros'],
+ ['Antecedentes de amenazas o incidentes','Hurtos, intentos de ingreso, amenazas (fuente)']];
+const ANILLOS=[['Vigilancia natural (diseño)','Visibilidad del entorno, sin escondites'],['Delimitación física','Cerramiento continuo'],['Pronta detección','Sensores, CCTV perimetral, iluminación'],['Retención activa','Doble barrera, concertina'],['Resistencia física','Puertas, rejas, cerraduras, muros'],['Detección interior','Sensores y cámaras internas'],['Protección interior','Bóveda, cuarto seguro, activo crítico'],['Ciber','Red de CCTV y control de acceso protegida'],['Control y gestión','Centro de monitoreo, procedimientos'],['Mantenimiento','Estado y pruebas de cada capa']];
+const RIESGOS599=['Hurto (art. 239)','Hurto calificado (art. 240)','Daño en bien ajeno (art. 265)','Incendio (art. 350)','Homicidio (art. 103)','Lesiones personales (art. 111)','Violación de habitación ajena (art. 189)','Sabotaje (art. 199)','Abuso de confianza (art. 249)','Terrorismo (art. 343)','Secuestro (arts. 168-169)','Amenazas (art. 347)','Estafa (art. 246)','Inundación','Sismo','Falla eléctrica'];
+const DANOS=['Personas','Bienes','Vehículos','Inmuebles','Imagen'];
+const GRUPOS_SST=['Biológico','Físico','Químico','Psicosocial','Biomecánico','Condiciones de seguridad - mecánico','Condiciones de seguridad - eléctrico','Condiciones de seguridad - locativo','Condiciones de seguridad - tránsito','Condiciones de seguridad - públicos','Condiciones de seguridad - trabajo en alturas','Fenómenos naturales'];
+const NORMATIVA=['NTC-ISO 31000 Gestión del riesgo.','GTC 45 Identificación de peligros y valoración de riesgos en SST.','Decreto 1072 de 2015 y Resolución 0312 de 2019 (SG-SST).','Ley 1581 de 2012 (protección de datos personales).','Decreto Ley 356 de 1994 (vigilancia y seguridad privada).','Ley 599 de 2000 (Código Penal) para la tipificación de riesgos.'];
+
+function nuevoEstudio(){const id='e'+Date.now();return {id,creado:new Date().toISOString(),
+  cliente:{nombre:'',nit:'',direccion:'',municipio:'',coordenadas:'',tipo_instalacion:'',actividad:'',horario:'',personas:'',area_m2:'',prioridades:''},
+  estudio:{codigo:'',fecha_visita:hoy(),fecha_informe:'',tecnico:AJ.tecnico||'',credencial:AJ.credencial||'Técnico en seguridad integral acreditado ante la Supervigilancia',empresa:AJ.empresa||'',persona_entrevistada:''},
+  vuelo:{autorizacion_sobrevuelo:'',equipo:'',hora_inicio:'',hora_fin:'',clima:'',altura_m:'',vuelo_nocturno:'No',novedades:''},
+  entorno:{colindancias:'',antecedentes:'',incidentes:'',tiempo_respuesta:'',vias:''},
+  medios:ASPECTOS.map(([a,h])=>({aspecto:a,hint:h,estado:'',observacion:'',fotos:[]})),
+  anillos:ANILLOS.map(([c,h],i)=>({n:String(i+1).padStart(2,'0'),capa:c,hint:h,estado:'',observacion:'',fotos:[]})),
+  vulnerabilidades:[],riesgos:[],peligros_sst:[],recomendaciones:[],
+  resumen:'',acciones_urgentes:'',limitaciones:'',verificar:'',preguntas:'',metodologia:'Visita técnica con entrevista, recorrido con lista de verificación por aspectos y anillos de protección, y registro fotográfico codificado. Solo se reportan hallazgos visibles; lo no confirmado se marca [VERIFICAR]. Valoración de riesgos de seguridad con probabilidad e impacto de 1 a 5 (NTC-ISO 31000) y de peligros ocupacionales con la GTC 45.',
+  normativa:NORMATIVA.join('\n')}}
+
+/* =================== Estado y navegación =================== */
+let EST=null,FOTOS=[],TAB='datos',URLS={};
+const TABS=[['datos','Datos'],['recorrido','Recorrido'],['anillos','Anillos'],['fotos','Fotos'],['hallazgos','Hallazgos'],['riesgos','Riesgos'],['sst','SST'],['plan','Plan de acción'],['cierre','Cierre e informe']];
+let tGuardar;function guardar(){clearTimeout(tGuardar);tGuardar=setTimeout(async()=>{EST.mod=new Date().toISOString();await dbPut('estudios',EST)},400)}
+function urlFoto(f){if(!URLS[f.id])URLS[f.id]=URL.createObjectURL(f.blob);return URLS[f.id]}
+async function abrirEstudio(id){const all=await dbAll('estudios');EST=all.find(e=>e.id===id);FOTOS=await fotosDe(id);TAB='datos';pintar()}
+let VISTA='inicio';
+function volver(){if(!EST){VISTA='inicio';return pintar()}EST=null;Object.values(URLS).forEach(u=>URL.revokeObjectURL(u));URLS={};pintar()}
+function cod(){return EST.estudio.codigo||(slug(EST.cliente.nombre)+'_'+(EST.estudio.fecha_visita||hoy()).replace(/-/g,''))}
+function pintar(){const enE=!!EST;$('btnAtras').style.display=(enE||VISTA!=='inicio')?'':'none';$('tabs').style.display=enE?'flex':'none';$('fab').style.display=enE?'':'none';
+  if(!enE&&VISTA==='guia'){$('hTit').innerHTML='Guía de seguridad<small>Consulta rápida en campo</small>';return pintarGuia()}
+  if(!enE){$('hTit').innerHTML='Seguridad Campo<small>Técnico en seguridad integral · sin internet</small>';return pintarInicio()}
+  $('hTit').innerHTML=esc(EST.cliente.nombre||'Estudio sin nombre')+'<small>'+esc(cod())+' · '+FOTOS.length+' fotos</small>';
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===TAB?'on':''}" onclick="TAB='${k}';pintar();scrollTo(0,0)">${n}</button>`).join('');
+  ({datos:vDatos,recorrido:vRecorrido,anillos:vAnillos,fotos:vFotos,hallazgos:vHallazgos,riesgos:vRiesgos,sst:vSST,plan:vPlan,cierre:vCierre})[TAB]();
+  const b=$('tabs').querySelector('.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+
+/* =================== Inicio =================== */
+async function pintarInicio(){const L=(await dbAll('estudios')).sort((a,b)=>(b.mod||b.creado).localeCompare(a.mod||a.creado));
+  $('main').innerHTML=(MEM?`<div class="card" style="border-color:var(--bad);background:#450a0a;color:#fff"><b>⚠️ Modo temporal</b><br><span style="font-size:14px">Este navegador no deja guardar datos cuando la app se abre como archivo. Puedes trabajar, pero <b>al cerrar se pierde todo</b>: al terminar exporta el paquete .zip (Cierre e informe). Para guardar de verdad, abre la app desde su dirección web e instálala.</span></div>`:'')+`<div class="mods">
+    <button onclick="crear()"><span class="ic">📋</span>Nuevo estudio<small>Recorrido, fotos, riesgos e informe</small></button>
+    <button onclick="VISTA='guia';pintar();scrollTo(0,0)"><span class="ic">🛡️</span>Guía de seguridad<small>Riesgo público, primeros auxilios, controles</small></button>
+    <a href="#" class="em" onclick="VISTA='guia';pintar();setTimeout(()=>{const d=$('gEmer');d.open=true;d.scrollIntoView()},50);return false"><span class="ic">☎️</span>Emergencias<small>123 · GAULA 165 · líneas clave</small></a>
+    <a href="#" onclick="VISTA='guia';pintar();setTimeout(()=>{const d=$('gPA');d.open=true;d.scrollIntoView()},50);return false"><span class="ic">🩹</span>Primeros auxilios<small>RCP, hemorragias, prioridades</small></a>
+   </div>
+   <div class="card"><h2>Estudios</h2>
+   <div class="list">${L.length?L.map(e=>{const r=nivelGlobal(e);return `<div class="row"><span onclick="abrirEstudio('${e.id}')" style="flex:1"><b>${esc(e.cliente.nombre||'Sin nombre')}</b><br><span class="mut">${fmtFecha(e.estudio.fecha_visita)} · ${esc(e.cliente.municipio||'')}</span></span>${r?`<span class="pill c-${r}">${r}</span>`:''}<button class="btn del sm" onclick="borrarEstudio('${e.id}')">✕</button></div>`}).join(''):'<p class="mut">Aún no hay estudios. Crea el primero al llegar al sitio.</p>'}</div></div>
+   <div class="card"><h2>Ajustes del técnico</h2><p class="mut" style="margin-top:0">Se copian a cada estudio nuevo.</p>
+    <label>Nombre del técnico</label><input value="${esc(AJ.tecnico||'')}" oninput="AJ.tecnico=this.value;guardarAj()">
+    <label>Credencial</label><input value="${esc(AJ.credencial||'Técnico en seguridad integral acreditado ante la Supervigilancia')}" oninput="AJ.credencial=this.value;guardarAj()">
+    <label>Empresa (si aplica)</label><input value="${esc(AJ.empresa||'')}" placeholder="A título propio" oninput="AJ.empresa=this.value;guardarAj()"></div>
+   <div class="card"><h2>Traer un estudio</h2><p class="mut" style="margin-top:0">Abre un paquete .zip exportado desde esta app (otro celular o respaldo).</p>
+    <button class="btn sec" onclick="$('inZip').click()">📦 Importar paquete .zip</button></div>
+   <p class="mut">Los datos y fotos quedan solo en este teléfono. Exporta el paquete de cada estudio como respaldo.</p>`}
+/* =================== Guía de seguridad =================== */
+const tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+function pintarGuia(){
+ const tel=(n,t,d)=>`<div class="tel"><span>${t}</span><a href="tel:${n}">${d||n}</a></div>`;
+ $('main').innerHTML=`
+ <details class="gd" id="gEmer" open><summary>☎️ Líneas de emergencia</summary><div class="in">
+  ${tel('123','Emergencias: Policía, ambulancia, bomberos')}${tel('165','GAULA: secuestro y extorsión')}${tel('122','Fiscalía: denuncias')}${tel('141','ICBF: menores')}${tel('155','Orientación a mujeres víctimas de violencia')}${tel('018000916012','Toxicología','01 8000 916012')}
+  <p class="mut">Verifica las líneas locales del municipio antes de cada visita.</p></div></details>
+ <details class="gd"><summary>🚨 Qué hacer en caso de (riesgo público)</summary><div class="in">
+  <p><b>Regla común:</b> la vida va primero; los bienes nunca justifican resistirse.</p>
+  ${tb(['Evento','Qué hacer'],[
+   ['Robo o atraco','No resistirse; obedecer con calma. Memorizar sexo, edad, estatura, ropa, señas y palabras. Al irse: Policía; si hay lesionados, 123. Detalles solo a la Policía.'],
+   ['Fleteo','No resistirse. Observar rasgos, acento, placas, marca y color del vehículo. Denunciar. Prevención: no contar que lleva efectivo, variar días y horas, transporte seguro.'],
+   ['Extorsión','Calma. No comprometerse a pagar ni negociar. Registrar día, hora, número, nombre, montos y exigencias; grabar si se puede. Denunciar al GAULA 165. Pagar no la termina.'],
+   ['Artefacto sospechoso','No tocar ni mover. Alejarse; no usar radios ni celulares cerca. Aislar la zona. Evacuar si se ordena. Informar a la autoridad.'],
+   ['Asonada','Alejarse de la multitud, puertas y ventanas. No alentar la violencia. Seguir a los coordinadores y refugiarse.'],
+   ['Saqueo','Verificar teléfonos, pánico y alarmas. Cerrar la sede si hace falta. No confrontar ni ordenar a los guardas confrontar. Ante disparos: al piso y buscar refugio.'],
+   ['Retén ilegal','No evadirlo, no discutir, responder con calma.'],
+   ['Minas o MUSE','Devolverse por las propias huellas, alejarse y avisar a la autoridad.'],
+   ['Secuestro (prevención)','No dar información a desconocidos, reportar dónde y con quién está, no ostentar, variar rutas, compartir datos del vehículo.']])}
+ </div></details>
+ <details class="gd"><summary>🧭 Autoprotección del técnico en la visita</summary><div class="in"><ul>
+  <li>Antes de salir: consulta el riesgo del sector con el cliente y la Policía local; reporta ruta, hora de llegada y salida a un contacto.</li>
+  <li>Perfil bajo: equipos (tablet, cámara, herramientas) sin logos visibles, sin dejarlo en el vehículo, carga y descarga rápida.</li>
+  <li>En el sitio: identifica salidas, refugios y punto de encuentro. No dejes documentos al alcance de extraños.</li>
+  <li>A pie: mira en 360°, sin audífonos ni celular en la mano; zonas iluminadas; si alguien se acerca, cambia de acera o refúgiate.</li>
+  <li>En vehículo: ventanillas cerradas, objetos fuera de la vista, espacio con el carro de adelante, varía rutas; si te siguen, ve hacia la Policía.</li>
+  <li>Zona rural: desplázate entre 06:00 y 18:00, celular cargado, alojamiento reconocido, reporta salida y llegada.</li>
+  <li>Persona hostil, asonada o retén: suspende, recoge y retírate. El equipo se repone.</li></ul></div></details>
+ <details class="gd" id="gPA"><summary>🩹 Primeros auxilios</summary><div class="in">
+  <p><b>Secuencia:</b> evitar el pánico → revisar la escena (si no es segura, no entres: 123) → valoración primaria → secundaria → atender por prioridad → trasladar solo si es necesario.</p>
+  <p><b>RCP adulto:</b> no responde → pide ayuda, 123 y DEA → respiración 5–10 s (boqueos no cuentan) → compresiones en el centro del pecho, 100–120 por minuto, 5–6 cm, dejar que el pecho regrese. Entrenado: 30 compresiones y 2 ventilaciones. No entrenado o sin barrera: solo compresiones. Usa el DEA apenas llegue.</p>
+  <p><b>Atragantamiento</b> (consciente, no tose ni habla): alternar 5 golpes en la espalda y 5 compresiones abdominales. Lactante: 5 golpes y 5 compresiones torácicas, nunca abdominales. Si pierde la conciencia: al suelo, 123 y RCP.</p>
+  <p><b>Hemorragia de extremidad que amenaza la vida:</b> presión directa; si no la controla, torniquete pronto, 5–7 cm arriba de la herida, anotar la hora y no aflojarlo.</p>
+  <p><b>Convulsión:</b> proteger la cabeza, retirar objetos, no sujetar ni meter nada en la boca, medir el tiempo; 123 si dura más de 5 minutos, se repite o es la primera vez.</p>
+  ${tb(['Prioridad','Varios lesionados'],[['1','No respira, dificultad respiratoria severa o paro presenciado'],['2','Hemorragia abundante o signos de shock'],['3','Quemaduras graves'],['4','Fracturas'],['5','Heridas leves'],['6','Inconsciente sin dificultad respiratoria ni hemorragia (tratar como lesión de columna)']])}
+ </div></details>
+ <details class="gd"><summary>📊 Escala de riesgo y controles</summary><div class="in">
+  ${tb(['Nivel P×I','Clase'],[['1–4','<span class="pill c-Bajo">Bajo</span>'],['5–9','<span class="pill c-Medio">Medio</span>'],['10–16','<span class="pill c-Alto">Alto</span>'],['20–25','<span class="pill c-Crítico">Crítico</span>']])}
+  <p><b>Jerarquía de controles</b> (Decreto 1072/2015, art. 2.2.4.6.24): 1 Eliminación · 2 Sustitución · 3 Ingeniería (baranda, iluminación perimetral) · 4 Administrativos y señalización · 5 EPP. Justifica por escrito si saltas un nivel y revalora el riesgo residual.</p>
+  <p><b>Principios para recomendar:</b> disuadir, detectar, retardar y responder; los medios deben ser eficaces y parecerlo; rondas imprevisibles; priorizar lo crítico y vulnerable; todo con costo-beneficio. Ninguna medida garantiza protección total.</p>
+ </div></details>
+ <details class="gd"><summary>🪪 Verificación rápida de documentos</summary><div class="in"><ol>
+  <li>Foto del documento tal como se recibe (anverso y reverso).</li><li>A simple vista: datos coherentes (fechas, edad frente a la foto, numeración, ortografía).</li>
+  <li>Trasluz: marca de agua, hilo, adelgazamientos.</li><li>Luz rasante y tacto: relieve, raspados.</li><li>Lupa 10x: microtexto, tramas, fibrillas.</li><li>Luz UV 365 nm: fluorescencias esperadas y no esperadas.</li>
+  <li>Cotejo con un ejemplar auténtico y consulta al emisor.</li></ol>
+  <p><b>Cómo concluir:</b> "documento con inconsistencias" o "sin inconsistencias observables", nunca "falso" o "auténtico". Acción: aceptar, pedir otro soporte o remitir a la autoridad.</p></div></details>
+ <details class="gd"><summary>🔟 Anillos de protección</summary><div class="in">${tb(['#','Capa','Qué buscar'],ANILLOS.map(([c,h],i)=>[String(i+1).padStart(2,'0'),esc(c),esc(h)]))}<p class="mut">Evalúa de afuera hacia adentro y considera la ruta de escape del agresor.</p></div></details>
+ <p class="mut">Orientación técnica basada en las skills del proyecto (MinInterior 2022, AHA 2025, GTC 45, Decreto 1072/2015). No reemplaza la formación certificada.</p>`}
+
+async function crear(){const e=nuevoEstudio();await dbPut('estudios',e);abrirEstudio(e.id)}
+async function borrarEstudio(id){if(!confirm('¿Borrar este estudio y todas sus fotos del teléfono?'))return;if(!confirm('Confirma: no se puede deshacer.'))return;
+  for(const f of await fotosDe(id))await dbDel('fotos',f.id);await dbDel('estudios',id);pintarInicio();toast('Estudio borrado')}
+
+/* =================== Componentes =================== */
+const BIND={};
+function onBind(e){const b=BIND[e.target.id];if(!b)return;b.obj[b.k]=e.target.value;guardar();if(b.on)b.on()}
+document.addEventListener('input',onBind);document.addEventListener('change',onBind);
+function campo(obj,k,label,opt={}){const id='f'+Math.random().toString(36).slice(2,8);const v=esc(obj[k]??'');
+  const ph=opt.ph?` placeholder="${esc(opt.ph)}"`:'';
+  const ctrl=opt.area?`<textarea id="${id}"${ph}>${v}</textarea>`:opt.sel?`<select id="${id}">${opt.sel.map(o=>`<option${o===obj[k]?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="${id}" type="${opt.type||'text'}" value="${v}"${ph}${opt.im?` inputmode="${opt.im}"`:''}>`;
+  BIND[id]={obj,k,on:opt.on};
+  return `<label>${label}</label>${ctrl}${opt.hint?`<div class="hint">${opt.hint}</div>`:''}`}
+function estados(obj,ref){return `<div class="est">${ESTADOS.map(s=>`<button data-v="${s}" class="${obj.estado===s?'on':''}" onclick="setEstado('${ref}','${s}',this)">${s}</button>`).join('')}</div>`}
+function getRef(ref){const [l,i]=ref.split(':');return EST[l][+i]}
+function setEstado(ref,s,b){const o=getRef(ref);o.estado=o.estado===s?'':s;guardar();b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===o.estado))}
+function n15(ref,k,lab,tit){const o=getRef(ref);return `<label>${tit}</label><div class="num15">${[1,2,3,4,5].map(n=>`<button class="${o[k]==n?'on':''}" onclick="setN('${ref}','${k}',${n})">${n}<br><small style="font-weight:400;font-size:10px">${lab[n-1]}</small></button>`).join('')}</div>`}
+function setN(ref,k,n){getRef(ref)[k]=n;guardar();pintar()}
+function thumbs(ref){const o=getRef(ref);o.fotos=o.fotos||[];return `<div class="thumbs">${o.fotos.map(nm=>{const f=FOTOS.find(x=>x.nombre===nm);return f?`<div class="th" onclick="verFoto('${f.id}')"><img src="${urlFoto(f)}"><span>${esc(nm.replace(cod()+'_',''))}</span></div>`:''}).join('')}<button class="add" onclick="elegirFotos('${ref}')">＋📷</button></div>`}
+function delItem(lista,i){if(!confirm('¿Eliminar este elemento?'))return;EST[lista].splice(i,1);guardar();pintar()}
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+
+/* =================== Vistas =================== */
+function vDatos(){const c=EST.cliente,s=EST.estudio,v=EST.vuelo,en=EST.entorno;
+  $('main').innerHTML=`<div class="card"><h2>Cliente</h2>
+   ${campo(c,'nombre','Nombre o razón social',{on:()=>{$('hTit').firstChild.textContent=c.nombre||'Estudio sin nombre'}})}
+   <div class="g2"><div>${campo(c,'nit','NIT',{im:'numeric'})}</div><div>${campo(c,'municipio','Municipio, departamento')}</div></div>
+   ${campo(c,'direccion','Dirección')}
+   ${campo(c,'coordenadas','Coordenadas',{ph:'4.9600, -73.9100'})}<button class="btn sec sm" onclick="gpsCoord()">📍 Usar mi ubicación</button>
+   ${campo(c,'tipo_instalacion','Tipo de instalación',{ph:'Bodega, conjunto, comercio, planta…'})}
+   ${campo(c,'actividad','Actividad')}
+   <div class="g2"><div>${campo(c,'horario','Horario')}</div><div>${campo(c,'area_m2','Área (m²)',{im:'numeric'})}</div></div>
+   ${campo(c,'personas','Personas (día / noche / fin de semana)')}
+   ${campo(c,'prioridades','Prioridades o preocupaciones del cliente',{area:1})}</div>
+  <div class="card"><h2>Estudio</h2>
+   <div class="g2"><div>${campo(s,'fecha_visita','Fecha de visita',{type:'date'})}</div><div>${campo(s,'codigo','Código',{ph:cod()})}</div></div>
+   ${campo(s,'tecnico','Técnico')}${campo(s,'credencial','Credencial')}
+   <div class="g2"><div>${campo(s,'empresa','Empresa',{ph:'A título propio'})}</div><div>${campo(s,'persona_entrevistada','Persona entrevistada (cargo)')}</div></div></div>
+  <div class="card"><h2>Entorno (entrevista y observación)</h2>
+   ${campo(en,'colindancias','Colindancias (N, S, E, O)',{area:1})}${campo(en,'vias','Vías de acceso y posibles rutas de escape',{area:1})}
+   ${campo(en,'antecedentes','Antecedentes del sector (con fuente)',{area:1})}${campo(en,'incidentes','Incidentes en la instalación',{area:1})}
+   ${campo(en,'tiempo_respuesta','Tiempo de respuesta (Policía, supervisor)')}</div>`}
+function gpsCoord(){if(!navigator.geolocation)return toast('GPS no disponible');toast('Buscando posición…');navigator.geolocation.getCurrentPosition(p=>{EST.cliente.coordenadas=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);guardar();pintar();toast('Posición ±'+Math.round(p.coords.accuracy)+' m')},e=>toast('Sin posición: '+e.message),{enableHighAccuracy:true,timeout:20000})}
+
+function vRecorrido(){const hechos=EST.medios.filter(m=>m.estado).length;
+  $('main').innerHTML=`<div class="card"><h2>Recorrido: medios existentes</h2><p class="mut" style="margin-top:0">${hechos} de ${EST.medios.length} aspectos evaluados. Marca el estado, anota lo que viste y asocia fotos. "Sin verificar" = reportado por el cliente, no comprobado.</p>
+  ${EST.medios.map((m,i)=>`<div class="item"><div class="hd"><span>${esc(m.aspecto)}</span>${m.custom?`<button class="btn del sm" onclick="delItem('medios',${i})">✕</button>`:''}</div><div class="hint">${esc(m.hint||'')}</div>
+   ${estados(m,'medios:'+i)}${campo(m,'observacion','Observación (solo lo visible)',{area:1})}${thumbs('medios:'+i)}</div>`).join('')}
+  <button class="btn sec full" onclick="agregarAspecto()">＋ Agregar aspecto</button></div>`}
+function agregarAspecto(){const a=prompt('Nombre del aspecto (ej.: Perímetro oriente, Portería 2):');if(!a)return;EST.medios.push({aspecto:a,hint:'',estado:'',observacion:'',fotos:[],custom:1});guardar();pintar()}
+
+function vAnillos(){$('main').innerHTML=`<div class="card"><h2>Defensa en profundidad</h2><p class="mut" style="margin-top:0">Evalúa de afuera hacia adentro y piensa también en la ruta de escape. Una vulnerabilidad es una capa ausente o débil frente al activo crítico.</p>
+  ${EST.anillos.map((a,i)=>`<div class="item"><div class="hd"><span>${a.n} · ${esc(a.capa)}</span></div><div class="hint">${esc(a.hint)}</div>${estados(a,'anillos:'+i)}${campo(a,'observacion','Observación',{area:1})}${thumbs('anillos:'+i)}</div>`).join('')}</div>`}
+
+/* =================== Fotos =================== */
+let FOTO_COD='G',FOTO_ORIG='suelo',DESTINO=null;
+function vFotos(){const por=c=>FOTOS.filter(f=>f.codigo===c).length;
+  $('main').innerHTML=`<div class="card"><h2>Registro fotográfico</h2>
+   <label>Código de las próximas fotos</label><select onchange="FOTO_COD=this.value">${CODIGOS.map(([c,n])=>`<option value="${c}"${c===FOTO_COD?' selected':''}>${c} · ${n} (${por(c)})</option>`).join('')}</select>
+   <label>Origen</label><select onchange="FOTO_ORIG=this.value"><option value="suelo"${FOTO_ORIG==='suelo'?' selected':''}>Suelo (celular)</option><option value="dron"${FOTO_ORIG==='dron'?' selected':''}>Aérea (importada)</option></select>
+   <button class="btn" onclick="tomar(null)">📷 Tomar foto</button><button class="btn sec" onclick="DESTINO=null;$('inGal').click()">🖼️ Desde galería</button>
+   <p class="mut">Se nombran solas (${esc(cod())}_G01.jpg…) y se reducen a 1600 px. Toca una foto para ponerle pie o borrarla.</p></div>
+   ${CODIGOS.filter(([c])=>por(c)).map(([c,n])=>`<div class="card"><h2>${c} · ${n}</h2><div class="grid-fotos">${FOTOS.filter(f=>f.codigo===c).map(f=>`<div class="th" onclick="verFoto('${f.id}')"><img src="${urlFoto(f)}" loading="lazy"><span>${esc(f.nombre.replace(cod()+'_',''))}${f.pie?' ✎':''}</span></div>`).join('')}</div></div>`).join('')||'<p class="mut">Sin fotos todavía.</p>'}`}
+$('fab').onclick=()=>tomar(null);
+function tomar(dest){DESTINO=dest;$('inCam').click()}
+$('inCam').onchange=e=>procesarArchivos(e.target.files);$('inGal').onchange=e=>procesarArchivos(e.target.files);
+function reducir(file){return new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('No se pudo procesar')),'image/jpeg',0.82)};img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('Imagen no válida'))};img.src=u})}
+function siguienteNombre(c){const n=FOTOS.filter(f=>f.codigo===c).map(f=>parseInt(f.nombre.slice(-6,-4))||0);return cod()+'_'+c+String((n.length?Math.max(...n):0)+1).padStart(2,'0')+'.jpg'}
+let ULTPOS=null;function posicion(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok(p.coords),()=>ok(null),{timeout:5000,maximumAge:120000})})}
+async function procesarArchivos(files){if(!files||!files.length)return;const c=DESTINO&&DESTINO.cod||FOTO_COD;toast('Guardando '+files.length+' foto(s)…');const pos=await posicion();const nuevos=[];
+  for(const file of files){try{const blob=await reducir(file);const f={id:'f'+Date.now()+Math.random().toString(36).slice(2,6),est:EST.id,codigo:c,origen:FOTO_ORIG,nombre:siguienteNombre(c),pie:'',fecha:new Date().toISOString(),lat:pos?pos.latitude:null,lon:pos?pos.longitude:null,blob};
+    await dbPut('fotos',f);FOTOS.push(f);nuevos.push(f.nombre)}catch(err){toast('Error: '+err.message)}}
+  if(DESTINO&&DESTINO.ref){const o=getRef(DESTINO.ref);o.fotos=[...(o.fotos||[]),...nuevos];guardar()}
+  $('inCam').value='';$('inGal').value='';const d=DESTINO;DESTINO=null;FOTOS.sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  if(d&&d.ref&&$('modal').classList.contains('on'))elegirFotos(d.ref);else pintar();toast(nuevos.length+' foto(s) guardada(s)')}
+function verFoto(id){const f=FOTOS.find(x=>x.id===id);if(!f)return;
+  $('modalBox').innerHTML=`<img src="${urlFoto(f)}" style="width:100%;border-radius:10px;max-height:55vh;object-fit:contain;background:#000">
+   <div class="mut">${esc(f.nombre)} · ${f.origen==='dron'?'aérea':'suelo'}${f.lat?` · ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}`:''}</div>
+   <label>Pie de foto (qué se ve)</label><textarea id="pieIn">${esc(f.pie)}</textarea>
+   <button class="btn" onclick="guardarPie('${id}')">Guardar</button><button class="btn del" onclick="borrarFoto('${id}')">Borrar foto</button><button class="btn sec" onclick="cerrarModal()">Cerrar</button>`;$('modal').classList.add('on')}
+async function guardarPie(id){const f=FOTOS.find(x=>x.id===id);f.pie=$('pieIn').value;await dbPut('fotos',f);cerrarModal();pintar()}
+async function borrarFoto(id){const f=FOTOS.find(x=>x.id===id);if(!confirm('¿Borrar '+f.nombre+'?'))return;await dbDel('fotos',id);FOTOS=FOTOS.filter(x=>x.id!==id);
+  ['medios','anillos','vulnerabilidades','peligros_sst'].forEach(l=>EST[l].forEach(o=>{if(o.fotos)o.fotos=o.fotos.filter(n=>n!==f.nombre)}));guardar();cerrarModal();pintar()}
+function cerrarModal(){$('modal').classList.remove('on')}
+function elegirFotos(ref){const o=getRef(ref);o.fotos=o.fotos||[];
+  $('modalBox').innerHTML=`<h2 style="margin:0 0 8px;font-size:16px">Fotos asociadas</h2>
+   <div class="g2"><select id="mCod">${CODIGOS.map(([c,n])=>`<option value="${c}"${c===FOTO_COD?' selected':''}>${c} · ${n}</option>`).join('')}</select><button class="btn" style="margin:0" onclick="FOTO_COD=$('mCod').value;tomar({ref:'${ref}',cod:$('mCod').value})">📷 Tomar nueva</button></div>
+   <p class="mut">Toca para asociar o quitar.</p>
+   <div class="grid-fotos">${FOTOS.map(f=>`<div class="th ${o.fotos.includes(f.nombre)?'sel':''}" onclick="togFoto('${ref}','${f.nombre}',this)"><img src="${urlFoto(f)}" loading="lazy"><span>${esc(f.nombre.replace(cod()+'_',''))}</span></div>`).join('')||'<p class="mut">Aún no hay fotos.</p>'}</div>
+   <button class="btn full" onclick="cerrarModal();pintar()">Listo</button>`;$('modal').classList.add('on')}
+function togFoto(ref,n,el){const o=getRef(ref);o.fotos=o.fotos.includes(n)?o.fotos.filter(x=>x!==n):[...o.fotos,n];el.classList.toggle('sel');guardar()}
+
+/* =================== Hallazgos =================== */
+function vHallazgos(){const L=EST.vulnerabilidades;
+  $('main').innerHTML=`<div class="card"><h2>Vulnerabilidades</h2><p class="mut" style="margin-top:0">Cruce de riesgos y medios existentes. Escribe solo lo visible; lo demás va con [VERIFICAR] y certeza media o baja.</p>
+  ${L.map((v,i)=>`<div class="item"><div class="hd"><span>${esc(v.id)} · ${esc(v.zona||'sin zona')}</span><button class="btn del sm" onclick="delItem('vulnerabilidades',${i})">✕</button></div>
+   ${campo(v,'zona','Zona')}${campo(v,'que_se_vio','Qué se vio',{area:1})}${campo(v,'que_puede_pasar','Qué puede pasar',{area:1})}${campo(v,'que_hacer','Qué hacer',{area:1})}
+   ${campo(v,'certeza','Certeza',{sel:['alta','media [VERIFICAR]','baja [VERIFICAR]']})}${thumbs('vulnerabilidades:'+i)}</div>`).join('')}
+  <button class="btn full" onclick="agregarV()">＋ Agregar vulnerabilidad</button></div>`}
+function agregarV(){const n=EST.vulnerabilidades.length+1;EST.vulnerabilidades.push({id:'V'+String(n).padStart(2,'0'),zona:'',que_se_vio:'',que_puede_pasar:'',que_hacer:'',certeza:'alta',fotos:[]});renum('vulnerabilidades','V');guardar();pintar();setTimeout(()=>scrollTo(0,document.body.scrollHeight),50)}
+function renum(l,p){EST[l].forEach((x,i)=>x.id=p+String(i+1).padStart(2,'0'))}
+
+/* =================== Riesgos =================== */
+const LP=['Rara','Improbable','Posible','Probable','Casi segura'],LI=['Insignificante','Menor','Moderado','Mayor','Catastrófico'];
+function heat(lista,cls){const cnt={};lista.forEach(r=>{if(r.p&&r.i){const k=r.p+'-'+r.i;cnt[k]=(cnt[k]||0)+1}});let h='';
+  for(let p=5;p>=1;p--){h+=`<div class="ax">P${p}</div>`;for(let i=1;i<=5;i++){const c=clasificar(p*i);h+=`<div style="background:${COLOR[c]}${cnt[p+'-'+i]?'':'55'};color:${c==='Medio'?'#1c1300':'#fff'}">${cnt[p+'-'+i]?cnt[p+'-'+i]:''}</div>`}}
+  h+='<div class="ax"></div>'+[1,2,3,4,5].map(i=>`<div class="ax">I${i}</div>`).join('');return `<div class="${cls}">${h}</div>`}
+function vRiesgos(){const L=EST.riesgos;const usados=L.map(r=>r.riesgo);
+  $('main').innerHTML=`<div class="card"><h2>Matriz de riesgos (P × I)</h2>${heat(L,'heat')}<p class="mut">1–4 Bajo · 5–9 Medio · 10–16 Alto · 20–25 Crítico</p></div>
+  <div class="card"><h2>Agregar riesgo</h2><select id="selR"><option value="">Elegir de la lista (Ley 599 y naturales)…</option>${RIESGOS599.filter(r=>!usados.includes(r)).map(r=>`<option>${esc(r)}</option>`).join('')}</select>
+   <button class="btn" onclick="agregarR($('selR').value)">Agregar</button><button class="btn sec" onclick="agregarR(prompt('Nombre del riesgo:'))">Otro riesgo</button></div>
+  ${L.map((r,i)=>{const n=(r.p||0)*(r.i||0),c=clasificar(n);return `<div class="card"><div class="item" style="margin:0;border:0;padding:0;background:none"><div class="hd"><span>${esc(r.riesgo)}</span><span>${c?`<span class="pill c-${c}">${n} · ${c}</span>`:''} <button class="btn del sm" onclick="delItem('riesgos',${i})">✕</button></span></div>
+   <label>Origen</label><label class="chk"><input type="checkbox" ${r.origen.int?'checked':''} onchange="EST.riesgos[${i}].origen.int=this.checked;guardar()">Interno</label><label class="chk"><input type="checkbox" ${r.origen.ext?'checked':''} onchange="EST.riesgos[${i}].origen.ext=this.checked;guardar()">Externo</label>
+   <label>Qué daña</label>${DANOS.map(d=>`<label class="chk"><input type="checkbox" ${r.dano[d]?'checked':''} onchange="EST.riesgos[${i}].dano['${d}']=this.checked;guardar()">${d}</label>`).join('')}
+   ${n15('riesgos:'+i,'p',LP,'Probabilidad')}${n15('riesgos:'+i,'i',LI,'Impacto')}
+   ${campo(r,'justificacion','Justificación (cita vulnerabilidades y antecedentes)',{area:1})}
+   <label>Vulnerabilidades relacionadas</label>${EST.vulnerabilidades.length?EST.vulnerabilidades.map(v=>`<label class="chk"><input type="checkbox" ${r.vulnerabilidades.includes(v.id)?'checked':''} onchange="togV(${i},'${v.id}',this.checked)">${v.id}</label>`).join(''):'<div class="hint">Aún no hay vulnerabilidades.</div>'}</div></div>`}).join('')}`}
+function agregarR(n){if(!n)return;EST.riesgos.push({riesgo:n,p:null,i:null,justificacion:'',vulnerabilidades:[],origen:{int:false,ext:false},dano:{}});guardar();pintar();setTimeout(()=>scrollTo(0,document.body.scrollHeight),50)}
+function togV(i,id,on){const r=EST.riesgos[i];r.vulnerabilidades=on?[...new Set([...r.vulnerabilidades,id])]:r.vulnerabilidades.filter(x=>x!==id);guardar()}
+
+/* =================== SST =================== */
+const LIS=['Mínimo','Leve','Moderado','Grave','Extremo'];
+function vSST(){const L=EST.peligros_sst;
+  $('main').innerHTML=`<div class="card"><h2>Peligros SST (GTC 45)</h2><p class="mut" style="margin-top:0">Solo peligros visibles en el recorrido o en las fotos. Para la valoración completa GTC 45 (ND×NE×NC) usa la skill de valoración.</p>
+  ${L.map((s,i)=>{const n=(s.p||0)*(s.i||0),c=clasificar(n);return `<div class="item"><div class="hd"><span>${esc(s.grupo)}</span><span>${c?`<span class="pill c-${c}">${n} · ${c}</span>`:''} <button class="btn del sm" onclick="delItem('peligros_sst',${i})">✕</button></span></div>
+   ${campo(s,'grupo','Clase de peligro',{sel:GRUPOS_SST})}${campo(s,'peligro','Peligro (qué se ve)',{area:1})}${campo(s,'zona','Zona / expuestos')}
+   ${n15('peligros_sst:'+i,'p',LP,'Probabilidad')}${n15('peligros_sst:'+i,'i',LIS,'Impacto')}${campo(s,'controles','Controles recomendados',{area:1})}${thumbs('peligros_sst:'+i)}</div>`}).join('')}
+  <button class="btn full" onclick="EST.peligros_sst.push({grupo:GRUPOS_SST[5],peligro:'',zona:'',p:null,i:null,controles:'',fotos:[]});guardar();pintar()">＋ Agregar peligro</button></div>`}
+
+/* =================== Plan de acción =================== */
+function vPlan(){const L=EST.recomendaciones;const nombresR=EST.riesgos.map(r=>r.riesgo).concat(EST.peligros_sst.map(s=>'SST - '+s.grupo.replace('Condiciones de seguridad - ','')));
+  $('main').innerHTML=`<div class="card"><h2>Recomendaciones</h2><p class="mut" style="margin-top:0">Disuadir, detectar, retardar y responder. Cada medida con responsable, plazo y costo-beneficio.</p>
+  ${L.map((r,i)=>`<div class="item"><div class="hd"><span>${esc(r.id)} · ${esc(r.prioridad)}</span><button class="btn del sm" onclick="delItem('recomendaciones',${i});renum('recomendaciones','R')">✕</button></div>
+   ${campo(r,'medida','Medida',{area:1})}<div class="g2"><div>${campo(r,'prioridad','Plazo',{sel:['Inmediata','Corto plazo','Mediano plazo','Largo plazo']})}</div><div>${campo(r,'responsable','Responsable')}</div></div>
+   ${campo(r,'costo_cop','Costo estimado (COP)',{ph:'$1.000.000 - $2.500.000 [VERIFICAR]'})}
+   <label>Riesgos que reduce</label>${nombresR.map(n=>`<label class="chk"><input type="checkbox" ${r.riesgos.includes(n)?'checked':''} onchange="togRR(${i},this.dataset.n,this.checked)" data-n="${esc(n)}">${esc(n)}</label>`).join('')||'<div class="hint">Agrega riesgos primero.</div>'}</div>`).join('')}
+  <button class="btn full" onclick="EST.recomendaciones.push({id:'',medida:'',riesgos:[],prioridad:'Corto plazo',responsable:'',costo_cop:''});renum('recomendaciones','R');guardar();pintar()">＋ Agregar recomendación</button></div>`}
+function togRR(i,n,on){const r=EST.recomendaciones[i];r.riesgos=on?[...new Set([...r.riesgos,n])]:r.riesgos.filter(x=>x!==n);guardar()}
+
+/* =================== Cierre =================== */
+function nivelGlobal(e){const c=[...e.riesgos,...(e.peligros_sst||[])].map(r=>clasificar((r.p||0)*(r.i||0))).filter(Boolean);return c.length?c.sort((a,b)=>ORDEN.indexOf(b)-ORDEN.indexOf(a))[0]:null}
+function alertas(){const A=[];const e=EST;
+  if(!e.cliente.nombre)A.push('Falta el nombre del cliente.');
+  const sinEval=e.medios.filter(m=>!m.estado).length;if(sinEval)A.push(sinEval+' aspecto(s) del recorrido sin estado.');
+  e.riesgos.forEach(r=>{if(!r.p||!r.i)A.push(`Riesgo "${r.riesgo}" sin probabilidad o impacto.`)});
+  e.peligros_sst.forEach(s=>{if(!s.p||!s.i)A.push(`Peligro SST "${s.grupo}" sin probabilidad o impacto.`)});
+  e.vulnerabilidades.forEach(v=>{if(!v.fotos||!v.fotos.length)A.push(`${v.id} sin foto de evidencia.`)});
+  const altos=e.riesgos.filter(r=>['Alto','Crítico'].includes(clasificar((r.p||0)*(r.i||0))));altos.forEach(r=>{if(!e.recomendaciones.some(x=>x.riesgos.includes(r.riesgo)))A.push(`Riesgo ${clasificar(r.p*r.i)} "${r.riesgo}" sin recomendación asociada.`)});
+  e.recomendaciones.forEach(r=>{if(!r.responsable)A.push(`${r.id} sin responsable.`)});
+  if(!e.resumen)A.push('Falta el resumen ejecutivo.');
+  if(!['T','N'].every(c=>FOTOS.some(f=>f.codigo===c)))A.push('Sin fotos de '+['T','N'].filter(c=>!FOTOS.some(f=>f.codigo===c)).join(' y ')+': decláralo en limitaciones.');
+  return A}
+function vCierre(){const ng=nivelGlobal(EST),A=alertas();
+  $('main').innerHTML=`<div class="card"><h2>Nivel global ${ng?`<span class="pill c-${ng}">${ng}</span>`:''}</h2>
+   ${A.length?`<div class="mut">Antes de entregar revisa:</div><ul style="margin:6px 0 0;padding-left:18px;font-size:14px">${A.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p>✅ Sin pendientes de forma.</p>'}</div>
+  <div class="card"><h2>Resumen ejecutivo</h2>${campo(EST,'resumen','Texto (riesgo más alto, hallazgos clave, efecto de las acciones)',{area:1})}${campo(EST,'acciones_urgentes','Acciones urgentes (una por línea)',{area:1})}</div>
+  <div class="card"><h2>Cierre</h2>${campo(EST,'limitaciones','Limitaciones (una por línea)',{area:1,ph:'Sin vuelo nocturno: la iluminación de noche no se pudo comprobar.'})}
+   ${campo(EST,'verificar','A verificar en sitio (una por línea)',{area:1})}${campo(EST,'preguntas','Preguntas para el cliente (una por línea)',{area:1})}
+   ${campo(EST,'metodologia','Metodología',{area:1})}${campo(EST,'normativa','Normativa (una por línea)',{area:1})}
+   ${campo(EST.estudio,'fecha_informe','Fecha del informe',{type:'date'})}</div>
+  <div class="card"><h2>Entregar</h2>
+   <button class="btn full" onclick="verInforme()">📄 Ver informe / guardar PDF</button>
+   <button class="btn sec full" onclick="exportar(true)">📤 Compartir paquete (Drive, correo)</button>
+   <button class="btn sec full" onclick="exportar(false)">⬇️ Descargar paquete .zip</button>
+   <p class="mut">El paquete trae <b>estudio.json</b> (mismo formato que <i>generar_informe.py</i> del proyecto) y la carpeta <b>fotos/</b>. Súbelo a Drive y pídele a Claude el informe oficial, o úsalo como respaldo.</p></div>`}
+
+/* =================== Exportación =================== */
+function aExport(){const e=EST,c=cod();const conEstado=l=>l.filter(m=>m.estado);
+  const medios=conEstado(e.medios).map(m=>({aspecto:m.aspecto,estado:m.estado,observacion:m.observacion||'SIN DATO',fotos:m.fotos||[]}))
+   .concat(conEstado(e.anillos).map(a=>({aspecto:`Anillo ${a.n} · ${a.capa}`,estado:a.estado,observacion:a.observacion||'SIN DATO',fotos:a.fotos||[]})));
+  const SD=v=>v===undefined||v===null||String(v).trim()===''?'SIN DATO':v;const obj=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,SD(v)]));
+  return {_nota:'Generado con la app Seguridad Campo. Campos sin dato: "SIN DATO". Lo no confirmado lleva [VERIFICAR].',
+   cliente:obj(e.cliente),estudio:{...obj(e.estudio),codigo:c,fecha_visita:fmtFecha(e.estudio.fecha_visita)||'SIN DATO',fecha_informe:fmtFecha(e.estudio.fecha_informe)||fmtFecha(hoy())},
+   vuelo:obj(e.vuelo),resumen_ejecutivo:{texto:SD(e.resumen),acciones_urgentes:lines(e.acciones_urgentes)},
+   metodologia:{texto:e.metodologia,imagenes_fotos:FOTOS.filter(f=>f.origen==='dron').length,imagenes_capturas:FOTOS.filter(f=>f.origen!=='dron').length},
+   limitaciones:lines(e.limitaciones),entorno:obj(e.entorno),medios_existentes:medios,
+   vulnerabilidades:e.vulnerabilidades.map(v=>({id:v.id,zona:SD(v.zona),que_se_vio:SD(v.que_se_vio),que_puede_pasar:SD(v.que_puede_pasar),que_hacer:SD(v.que_hacer),fotos:v.fotos||[],certeza:v.certeza})),
+   riesgos:e.riesgos.filter(r=>r.p&&r.i).map(r=>({riesgo:r.riesgo,p:r.p,i:r.i,justificacion:SD(r.justificacion),vulnerabilidades:r.vulnerabilidades,origen:[r.origen.int&&'Interno',r.origen.ext&&'Externo'].filter(Boolean),dano:DANOS.filter(d=>r.dano[d])})),
+   peligros_sst:e.peligros_sst.filter(s=>s.p&&s.i).map(s=>({grupo:s.grupo,peligro:SD(s.peligro),zona:SD(s.zona),p:s.p,i:s.i,controles:SD(s.controles),fotos:s.fotos||[]})),
+   recomendaciones:e.recomendaciones.map(r=>({id:r.id,medida:SD(r.medida),riesgos:r.riesgos,prioridad:r.prioridad,responsable:SD(r.responsable),costo_cop:SD(r.costo_cop)})),
+   evidencia_fotografica:FOTOS.map(f=>({archivo:f.nombre,pie:f.pie||'SIN DATO',origen:f.origen,coordenadas:f.lat?f.lat.toFixed(5)+', '+f.lon.toFixed(5):null})),
+   verificar_en_sitio:lines(e.verificar),preguntas_cliente:lines(e.preguntas),normativa:lines(e.normativa),
+   _app:{interno:e}}}
+/* ZIP sin compresión (para no depender de internet) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const name=enc.encode(f.name),data=f.data instanceof Uint8Array?f.data:new Uint8Array(await f.data.arrayBuffer()),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(h.buffer,name,data);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,name);off+=30+name.length+data.length}
+  const csz=cen.reduce((s,b)=>s+(b.byteLength||b.length),0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
+function unzip(buf){const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder(),out=[];let p=0;
+  while(p+30<=u.length&&v.getUint32(p,true)===0x04034b50){const m=v.getUint16(p+8,true),sz=v.getUint32(p+18,true),nl=v.getUint16(p+26,true),el=v.getUint16(p+28,true);const name=dec.decode(u.subarray(p+30,p+30+nl));const s=p+30+nl+el;if(m!==0)throw new Error('El zip está comprimido: usa el paquete original de la app');out.push({name,data:u.slice(s,s+sz)});p=s+sz}return out}
+function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function exportar(compartir){toast('Armando paquete…');const j=aExport();const files=[{name:'estudio.json',data:new TextEncoder().encode(JSON.stringify(j,null,2))}];
+  FOTOS.forEach(f=>files.push({name:'fotos/'+f.nombre,data:f.blob}));const b=await zip(files);const name=cod()+'.zip';
+  if(compartir){const f=new File([b],name,{type:'application/zip'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Estudio '+cod()});return}catch(e){if(e.name==='AbortError')return}}toast('Tu navegador no comparte archivos: se descargó')}
+  dl(name,b)}
+$('inZip').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const L=unzip(await f.arrayBuffer());const js=L.find(x=>x.name==='estudio.json');if(!js)throw new Error('No trae estudio.json');
+  const d=JSON.parse(new TextDecoder().decode(js.data));const est=d._app&&d._app.interno;if(!est)throw new Error('El paquete no viene de esta app');
+  const ex=(await dbAll('estudios')).find(x=>x.id===est.id);if(ex&&!confirm('Ya existe este estudio en el teléfono. ¿Reemplazarlo?'))return;
+  if(ex)for(const ft of await fotosDe(est.id))await dbDel('fotos',ft.id);
+  await dbPut('estudios',est);const meta=Object.fromEntries((d.evidencia_fotografica||[]).map(x=>[x.archivo,x]));
+  for(const x of L.filter(x=>x.name.startsWith('fotos/'))){const nm=x.name.slice(6),m=meta[nm]||{};const c=(nm.match(/_([A-Z])\d+\.jpg$/)||[])[1]||'G';
+    await dbPut('fotos',{id:'f'+Date.now()+Math.random().toString(36).slice(2,6),est:est.id,codigo:c,origen:m.origen||'suelo',nombre:nm,pie:m.pie&&m.pie!=='SIN DATO'?m.pie:'',fecha:'',lat:null,lon:null,blob:new Blob([x.data],{type:'image/jpeg'})})}
+  toast('Estudio importado');abrirEstudio(est.id)}catch(err){toast('No se pudo importar: '+err.message)}};
+
+/* =================== Informe imprimible =================== */
+const T=s=>esc(s||'SIN DATO').replace(/(\[VERIFICAR[^\]]*\])/g,'<span class="ver">$1</span>').replace(/SIN DATO/g,'<span class="sd">SIN DATO</span>');
+const tag=(t,c)=>`<span class="tag" style="background:${c};${c==='#F9A825'||c==='#D1D5DB'||c==='#9CA3AF'?'color:#111':''}">${esc(t)}</span>`;
+function figs(n){return (n||[]).map(nm=>FOTOS.find(f=>f.nombre===nm)).filter(Boolean)}
+function verInforme(){const j=aExport(),e=EST,ng=nivelGlobal(e);const r=j.riesgos.map(x=>({...x,n:x.p*x.i,c:clasificar(x.p*x.i)})).sort((a,b)=>b.n-a.n);
+  const tabla=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(rw=>`<tr>${rw.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+  const hm=(()=>{const cnt={};r.forEach((x,k)=>{const key=x.p+'-'+x.i;(cnt[key]=cnt[key]||[]).push('R'+(k+1))});let h='';for(let p=5;p>=1;p--){h+=`<div>P${p}</div>`;for(let i=1;i<=5;i++){const c=clasificar(p*i);h+=`<div style="background:${COLOR[c]}${cnt[p+'-'+i]?'':'40'};color:${c==='Medio'?'#111':'#fff'}">${(cnt[p+'-'+i]||[]).join(' ')}</div>`}}h+='<div></div>'+[1,2,3,4,5].map(i=>`<div>I${i}</div>`).join('');return `<div class="heatp">${h}</div>`})();
+  const plazos=['Inmediata','Corto plazo','Mediano plazo','Largo plazo'];let sec=0;const H=t=>`<h2>${++sec}. ${t}</h2>`;
+  $('informe').innerHTML=`<div class="barra"><button class="btn" onclick="print()">Guardar PDF / imprimir</button><button class="btn sec" onclick="document.body.classList.remove('modo-informe');scrollTo(0,0)">Volver</button></div><div class="wrap">
+  <div class="portada"><div style="color:#6B7280">ESTUDIO DE SEGURIDAD FÍSICA Y SST</div><h1>${esc(j.cliente.nombre)}</h1><div>${esc(j.cliente.direccion)} · ${esc(j.cliente.municipio)}</div>
+   <p>Código: <b>${esc(j.estudio.codigo)}</b><br>Visita: ${esc(j.estudio.fecha_visita)} · Informe: ${esc(j.estudio.fecha_informe)}<br>Elaboró: ${esc(j.estudio.tecnico)} — ${esc(j.estudio.credencial)}</p>
+   ${ng?`<p>Nivel de riesgo global: ${tag(ng.toUpperCase(),COLOR[ng])}</p>`:''}<p style="font-size:11px;color:#6B7280">Documento confidencial para uso exclusivo del cliente. Imágenes tratadas conforme a la Ley 1581 de 2012.</p></div>
+  <div class="pb"></div>${H('Resumen ejecutivo')}<p>${T(j.resumen_ejecutivo.texto)}</p>${j.resumen_ejecutivo.acciones_urgentes.length?`<b>Acciones urgentes</b><ol>${j.resumen_ejecutivo.acciones_urgentes.map(a=>`<li>${T(a)}</li>`).join('')}</ol>`:''}
+   ${r.length?tabla(['Riesgo','P','I','Nivel','Clase'],r.slice(0,5).map(x=>[esc(x.riesgo),x.p,x.i,x.n,tag(x.c,COLOR[x.c])])):''}
+  ${H('Datos del cliente y de la visita')}${tabla(['Campo','Dato'],[['Actividad',T(j.cliente.actividad)],['Tipo de instalación',T(j.cliente.tipo_instalacion)],['NIT',T(j.cliente.nit)],['Coordenadas',T(j.cliente.coordenadas)],['Horario',T(j.cliente.horario)],['Personas',T(j.cliente.personas)],['Área (m²)',T(j.cliente.area_m2)],['Prioridades del cliente',T(j.cliente.prioridades)],['Persona entrevistada',T(j.estudio.persona_entrevistada)]])}
+  ${H('Metodología y limitaciones')}<p>${T(j.metodologia.texto)}</p><p>Registro fotográfico: ${FOTOS.length} imágenes (${j.metodologia.imagenes_fotos} aéreas, ${j.metodologia.imagenes_capturas} desde el suelo).</p>${j.limitaciones.length?`<b>Limitaciones</b><ul>${j.limitaciones.map(a=>`<li>${T(a)}</li>`).join('')}</ul>`:''}
+  ${H('Entorno')}${tabla(['Aspecto','Descripción'],[['Colindancias',T(j.entorno.colindancias)],['Vías y rutas de escape',T(j.entorno.vias)],['Antecedentes del sector',T(j.entorno.antecedentes)],['Incidentes en la instalación',T(j.entorno.incidentes)],['Tiempo de respuesta',T(j.entorno.tiempo_respuesta)]])}
+  ${H('Medios existentes')}${j.medios_existentes.length?tabla(['Aspecto','Estado','Observación','Fotos'],j.medios_existentes.map(m=>[esc(m.aspecto),tag(m.estado,ECOLOR[m.estado]),T(m.observacion),esc(m.fotos.map(f=>f.replace(j.estudio.codigo+'_','')).join(', '))])):'<p class="sd">Sin aspectos evaluados.</p>'}
+  ${H('Vulnerabilidades')}${j.vulnerabilidades.length?j.vulnerabilidades.map(v=>`<table><tr><th colspan="2">${esc(v.id)} · ${esc(v.zona)} — certeza ${T(v.certeza)}</th></tr><tr><td style="width:28%">Qué se vio</td><td>${T(v.que_se_vio)}</td></tr><tr><td>Qué puede pasar</td><td>${T(v.que_puede_pasar)}</td></tr><tr><td>Qué hacer</td><td>${T(v.que_hacer)}</td></tr><tr><td>Fotos</td><td>${esc(v.fotos.join(', '))}</td></tr></table>`).join(''):'<p class="sd">Sin vulnerabilidades registradas.</p>'}
+  <div class="pb"></div>${H('Matriz de riesgos de seguridad (probabilidad × impacto)')}${r.length?hm+tabla(['#','Riesgo','Origen','Daña a','P','I','Nivel','Clase','Justificación'],r.map((x,k)=>['R'+(k+1),esc(x.riesgo),esc(x.origen.join(', ')),esc(x.dano.join(', ')),x.p,x.i,x.n,tag(x.c,COLOR[x.c]),T(x.justificacion)+(x.vulnerabilidades.length?' ('+x.vulnerabilidades.join(', ')+')':'')])):'<p class="sd">Sin riesgos valorados.</p>'}
+   <p style="font-size:11px">Escala: 1–4 Bajo · 5–9 Medio · 10–16 Alto · 20–25 Crítico (NTC-ISO 31000).</p>
+  ${H('Peligros SST (GTC 45)')}${j.peligros_sst.length?tabla(['Clase','Peligro','Zona','P','I','Nivel','Controles'],j.peligros_sst.map(s=>{const n=s.p*s.i,c=clasificar(n);return [esc(s.grupo),T(s.peligro),T(s.zona),s.p,s.i,tag(n+' '+c,COLOR[c]),T(s.controles)]})):'<p class="sd">Sin peligros registrados.</p>'}
+  ${H('Plan de acción')}${plazos.map(pz=>{const L=j.recomendaciones.filter(x=>x.prioridad===pz);return L.length?`<b>${pz}</b>`+tabla(['#','Medida','Riesgos','Responsable','Costo (COP)','Seguimiento'],L.map(x=>[esc(x.id),T(x.medida),esc(x.riesgos.join(', ')),T(x.responsable),T(x.costo_cop),''])):''}).join('')||'<p class="sd">Sin recomendaciones.</p>'}
+   <p style="font-size:11px">Ninguna medida garantiza protección total contra individuos o grupos decididos con tiempo, información y disposición.</p>
+  ${FOTOS.length?`<div class="pb"></div>${H('Registro fotográfico')}<div class="fotos">${FOTOS.map(f=>`<figure><img src="${urlFoto(f)}"><figcaption><b>${esc(f.nombre)}</b> (${f.origen==='dron'?'aérea':'suelo'}) ${esc(f.pie||'')}</figcaption></figure>`).join('')}</div>`:''}
+  ${H('Pendientes')}${j.verificar_en_sitio.length?`<b>A verificar en sitio</b><ul>${j.verificar_en_sitio.map(a=>`<li>${T(a)}</li>`).join('')}</ul>`:''}${j.preguntas_cliente.length?`<b>Preguntas para el cliente</b><ul>${j.preguntas_cliente.map(a=>`<li>${T(a)}</li>`).join('')}</ul>`:''}
+  ${H('Normativa de referencia')}<ul>${j.normativa.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+  <p style="margin-top:30px">______________________________<br>${esc(j.estudio.tecnico)}<br>${esc(j.estudio.credencial)}</p></div>`;
+  document.body.classList.add('modo-informe');scrollTo(0,0)}
+
+/* =================== Arranque =================== */
+abrirDB().then(()=>pintar()).catch(e=>{$('main').innerHTML='<div class="card">No se pudo abrir el almacenamiento del teléfono: '+esc(e.message)+'</div>'});
+try{navigator.storage.persist().catch(()=>{})}catch(e){}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
